@@ -1,0 +1,61 @@
+import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const profileQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["profile", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const isAdminQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["isAdmin", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
+export const notificationsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["notifications", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+export const myReportsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["myReports", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("crime_reports").select("*").eq("user_id", userId).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+export const approvedAlertsQuery = queryOptions({
+  queryKey: ["approvedAlerts"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("crime_reports").select("*").eq("status", "approved").order("date_time", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export const adminReportsQuery = (status: "pending" | "approved" | "rejected") =>
+  queryOptions({
+    queryKey: ["adminReports", status],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("crime_reports").select("*").eq("status", status).order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
