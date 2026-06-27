@@ -14,11 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      crime_report_contacts: {
+        Row: {
+          contact_number: string | null
+          created_at: string
+          report_id: string
+          user_id: string
+        }
+        Insert: {
+          contact_number?: string | null
+          created_at?: string
+          report_id: string
+          user_id: string
+        }
+        Update: {
+          contact_number?: string | null
+          created_at?: string
+          report_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crime_report_contacts_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: true
+            referencedRelation: "crime_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crime_reports: {
         Row: {
           area: string
           city: string
-          contact_number: string | null
           created_at: string
           crime_type: string
           date_time: string
@@ -38,7 +66,6 @@ export type Database = {
         Insert: {
           area: string
           city: string
-          contact_number?: string | null
           created_at?: string
           crime_type: string
           date_time: string
@@ -58,7 +85,6 @@ export type Database = {
         Update: {
           area?: string
           city?: string
-          contact_number?: string | null
           created_at?: string
           crime_type?: string
           date_time?: string
