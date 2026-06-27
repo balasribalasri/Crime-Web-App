@@ -23,35 +23,96 @@ function AuthPage() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center justify-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <ShieldAlert className="h-5 w-5" />
+    <div className="relative flex min-h-screen w-full overflow-hidden">
+      {/* animated bg */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,oklch(0.72_0.18_55/0.35),transparent_70%)] blur-3xl animate-float-slow" />
+        <div className="absolute -bottom-40 -right-20 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,oklch(0.55_0.22_260/0.35),transparent_70%)] blur-3xl animate-float-fast" />
+        <div
+          className="absolute inset-0 opacity-[0.05]"
+          style={{
+            backgroundImage:
+              "linear-gradient(oklch(1 0 0 / 0.6) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.6) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+      </div>
+
+      {/* Hero panel */}
+      <div className="relative hidden flex-1 flex-col justify-between p-10 lg:flex">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-amber-500 to-rose-500 text-primary-foreground shadow-2xl shadow-primary/40 animate-pulse-glow">
+            <ShieldAlert className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">CrimeWatch Pro</h1>
-            <p className="text-xs uppercase tracking-widest text-muted-foreground">Neighborhood safety network</p>
+            <h1 className="text-2xl font-extrabold tracking-tight gradient-text">CrimeWatch Pro</h1>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">National Community Safety Network</p>
           </div>
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Welcome</CardTitle>
-            <CardDescription>Sign in to report and receive area-based crime alerts.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs value={tab} onValueChange={setTab}>
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="register">Register</TabsTrigger>
-                <TabsTrigger value="forgot">Reset</TabsTrigger>
-              </TabsList>
-              <TabsContent value="login"><LoginForm /></TabsContent>
-              <TabsContent value="register"><RegisterForm /></TabsContent>
-              <TabsContent value="forgot"><ForgotForm /></TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+
+        <div className="space-y-8">
+          <div>
+            <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-success">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" /> Live · Realtime channel
+            </span>
+            <h2 className="text-5xl font-extrabold leading-tight">
+              Your neighborhood,<br />
+              <span className="gradient-text">always watching out.</span>
+            </h2>
+            <p className="mt-4 max-w-md text-base text-muted-foreground">
+              Report incidents, receive area-based alerts, and help build a verified, real-time safety map for every street.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 max-w-md">
+            {[
+              { v: "12,540", l: "Citizens" },
+              { v: "3,210", l: "Reports" },
+              { v: "1,845", l: "Alerts" },
+              { v: "250", l: "Safe zones" },
+            ].map((s) => (
+              <div key={s.l} className="glass-card rounded-xl p-3">
+                <div className="text-2xl font-extrabold gradient-text">{s.v}</div>
+                <div className="text-[11px] uppercase tracking-widest text-muted-foreground">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground">© CrimeWatch Pro · Encrypted · Operated by community stewards.</p>
+      </div>
+
+      {/* Auth card */}
+      <div className="relative flex w-full flex-1 items-center justify-center p-4 lg:max-w-md lg:p-10">
+        <div className="w-full max-w-md">
+          <div className="mb-6 flex items-center justify-center gap-2 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-rose-500 text-primary-foreground shadow-lg">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold gradient-text">CrimeWatch Pro</h1>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Neighborhood safety network</p>
+            </div>
+          </div>
+          <Card className="glass-card border-white/10 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="text-2xl">Welcome back</CardTitle>
+              <CardDescription>Sign in to your secure operations console.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Tabs value={tab} onValueChange={setTab}>
+                <TabsList className="grid w-full grid-cols-3 bg-white/5">
+                  <TabsTrigger value="login">Login</TabsTrigger>
+                  <TabsTrigger value="register">Register</TabsTrigger>
+                  <TabsTrigger value="forgot">Reset</TabsTrigger>
+                </TabsList>
+                <TabsContent value="login"><LoginForm /></TabsContent>
+                <TabsContent value="register"><RegisterForm /></TabsContent>
+                <TabsContent value="forgot"><ForgotForm /></TabsContent>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
