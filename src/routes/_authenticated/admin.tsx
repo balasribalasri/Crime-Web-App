@@ -75,7 +75,7 @@ function ReportsList({ status }: { status: "pending" | "approved" | "rejected" }
             <p>{r.description}</p>
             {r.image_url && <img src={r.image_url} alt="" className="rounded-md border border-border/60" />}
             <p className="text-xs text-muted-foreground">📍 {r.location}, {r.area}, {r.city} · {new Date(r.date_time).toLocaleString()}</p>
-            {r.contact_number && <p className="text-xs text-muted-foreground">☎ {r.contact_number}</p>}
+            {r.crime_report_contacts?.contact_number && <p className="text-xs text-muted-foreground">☎ {r.crime_report_contacts.contact_number}</p>}
             {status === "pending" && (
               <div className="flex gap-2 pt-2">
                 <Button size="sm" onClick={() => setStatus(r.id, "approved")}>Approve</Button>

@@ -54,7 +54,7 @@ function ReportPage() {
       let image_url: string | null = null, video_url: string | null = null;
       if (image) image_url = await upload(image, "image");
       if (video) video_url = await upload(video, "video");
-      const { error } = await supabase.from("crime_reports").insert({
+      const { data: inserted, error } = await supabase.from("crime_reports").insert({
         user_id: user.id,
         reporter_name: profile.full_name,
         title: form.title,
@@ -64,11 +64,17 @@ function ReportPage() {
         area: form.area,
         city: form.city,
         date_time: new Date(form.date_time).toISOString(),
-        contact_number: form.contact_number,
         image_url, video_url,
         status: "pending",
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (form.contact_number && inserted?.id) {
+        await supabase.from("crime_report_contacts").insert({
+          report_id: inserted.id,
+          user_id: user.id,
+          contact_number: form.contact_number,
+        });
+      }
       toast.success("Report submitted", { description: "Awaiting admin verification." });
       navigate({ to: "/my-reports" });
     } catch (err) {
