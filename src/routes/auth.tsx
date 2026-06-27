@@ -66,7 +66,29 @@ function LoginForm() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const pwd = password.length >= 6 ? password : (password + "demo!!").slice(0, 12);
+    let { error } = await supabase.auth.signInWithPassword({ email, password: pwd });
+    if (error) {
+      // Demo mode: auto-create the account on first login attempt
+      const { error: signUpErr } = await supabase.auth.signUp({
+        email,
+        password: pwd,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+          data: {
+            full_name: email.split("@")[0],
+            area: "Demo Area",
+            city: "Demo City",
+            state: "Demo State",
+          },
+        },
+      });
+      if (signUpErr && !/registered|already/i.test(signUpErr.message)) {
+        setLoading(false);
+        return toast.error(signUpErr.message);
+      }
+      ({ error } = await supabase.auth.signInWithPassword({ email, password: pwd }));
+    }
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Signed in");
