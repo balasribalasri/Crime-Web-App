@@ -54,7 +54,11 @@ export const adminReportsQuery = (status: "pending" | "approved" | "rejected") =
   queryOptions({
     queryKey: ["adminReports", status],
     queryFn: async () => {
-      const { data, error } = await supabase.from("crime_reports").select("*").eq("status", status).order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("crime_reports")
+        .select("*, crime_report_contacts(contact_number)")
+        .eq("status", status)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
