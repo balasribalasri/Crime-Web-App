@@ -93,6 +93,96 @@
 @layer base {
   * { border-color: var(--color-border); }
   html, body { background-color: var(--color-background); color: var(--color-foreground); }
-  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  h1, h2, h3 { letter-spacing: -0.02em; }
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, oklch(0.35 0.12 55 / 0.18), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, oklch(0.4 0.16 260 / 0.18), transparent 60%),
+      radial-gradient(700px 500px at 50% 120%, oklch(0.35 0.15 27 / 0.12), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; font-family: "Sora", "Inter", system-ui, sans-serif; }
+}
+
+/* === Premium animations === */
+@keyframes float-slow { 0%,100% { transform: translate3d(0,0,0) } 50% { transform: translate3d(0,-24px,0) } }
+@keyframes float-fast { 0%,100% { transform: translate3d(0,0,0) } 50% { transform: translate3d(0,-12px,0) } }
+@keyframes pulse-glow {
+  0%,100% { box-shadow: 0 0 0 0 oklch(0.72 0.18 55 / 0.45), 0 0 30px -4px oklch(0.72 0.18 55 / 0.3) }
+  50% { box-shadow: 0 0 0 12px oklch(0.72 0.18 55 / 0), 0 0 40px -2px oklch(0.72 0.18 55 / 0.55) }
+}
+@keyframes bell-ring {
+  0%,100% { transform: rotate(0) }
+  10%,30%,50% { transform: rotate(14deg) }
+  20%,40%,60% { transform: rotate(-14deg) }
+  70% { transform: rotate(6deg) }
+  80% { transform: rotate(-6deg) }
+}
+@keyframes gradient-shift {
+  0%,100% { background-position: 0% 50% }
+  50% { background-position: 100% 50% }
+}
+@keyframes count-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(20px) } to { opacity: 1; transform: translateX(0) } }
+@keyframes shimmer { 0% { background-position: -1000px 0 } 100% { background-position: 1000px 0 } }
+
+@utility glass-card {
+  background: linear-gradient(140deg, oklch(1 0 0 / 0.06), oklch(1 0 0 / 0.02));
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid oklch(1 0 0 / 0.08);
+  position: relative;
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s;
+  &::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, oklch(1 0 0 / 0.08) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform .8s ease;
+    pointer-events: none;
+  }
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: oklch(0.72 0.18 55 / 0.45);
+    box-shadow:
+      0 20px 50px -20px oklch(0 0 0 / 0.6),
+      0 0 0 1px oklch(0.72 0.18 55 / 0.2),
+      0 0 40px -8px oklch(0.72 0.18 55 / 0.3);
+  }
+  &:hover::before { transform: translateX(100%); }
+}
+
+@utility glow-ring {
+  box-shadow:
+    0 0 0 1px oklch(0.72 0.18 55 / 0.25),
+    0 10px 40px -10px oklch(0.72 0.18 55 / 0.4);
+}
+
+@utility gradient-text {
+  background: linear-gradient(120deg, oklch(0.95 0.05 80), oklch(0.78 0.16 55), oklch(0.7 0.18 30));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 6s ease infinite;
+}
+
+@utility lift-on-hover {
+  transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px -16px oklch(0 0 0 / 0.55);
+  }
+}
+
+@utility animate-float-slow { animation: float-slow 9s ease-in-out infinite; }
+@utility animate-float-fast { animation: float-fast 5s ease-in-out infinite; }
+@utility animate-pulse-glow { animation: pulse-glow 2.4s ease-in-out infinite; }
+@utility animate-bell-ring { animation: bell-ring 1.4s ease-in-out; transform-origin: top center; }
+@utility animate-count-up { animation: count-up .6s ease-out both; }
+@utility animate-slide-in-right { animation: slide-in-right .45s ease-out both; }
+@utility shimmer-bg {
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.06), transparent);
+  background-size: 1000px 100%;
+  animation: shimmer 2.4s linear infinite;
 }
