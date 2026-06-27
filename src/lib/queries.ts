@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { DEMO_REPORTS } from "@/lib/demo-data";
 
 export const profileQuery = (userId: string) =>
   queryOptions({
