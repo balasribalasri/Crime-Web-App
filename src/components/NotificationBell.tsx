@@ -17,13 +17,36 @@ export function NotificationBell() {
 
   useEffect(() => {
     if (!user) return;
+    // Ask for browser notification permission once
+    if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
     const channel = supabase
       .channel(`notif-${user.id}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` }, (payload) => {
         const n = payload.new as { message: string };
-        toast.warning("⚠ New Crime Alert", { description: n.message });
+        toast.warning("🚨 New Crime Alert", { description: n.message, duration: 6000 });
         setRing(true);
         setTimeout(() => setRing(false), 1500);
+        // Browser push
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("🚨 CrimeWatch Pro", { body: n.message, icon: "/favicon.ico" });
+          }
+        } catch { /* noop */ }
+        // Soft chime via WebAudio (no asset needed)
+        try {
+          const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+          if (Ctx) {
+            const ctx = new Ctx();
+            const o = ctx.createOscillator(); const g = ctx.createGain();
+            o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.08;
+            o.connect(g); g.connect(ctx.destination);
+            o.start(); o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.25);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+            o.stop(ctx.currentTime + 0.5);
+          }
+        } catch { /* noop */ }
         qc.invalidateQueries({ queryKey: ["notifications", user.id] });
       })
       .subscribe();

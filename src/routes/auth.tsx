@@ -15,28 +15,65 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+// Cinematic public-safety themed slideshow (Unsplash, no auth)
+const SLIDES = [
+  "https://images.unsplash.com/photo-1453873531674-2151bcd01707?auto=format&fit=crop&w=2000&q=70", // police car at night
+  "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=2000&q=70", // CCTV camera
+  "https://images.unsplash.com/photo-1573497019418-b400bb3ab074?auto=format&fit=crop&w=2000&q=70", // city street night
+  "https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=2000&q=70", // emergency lights
+  "https://images.unsplash.com/photo-1551836022-deb4988cc6c0?auto=format&fit=crop&w=2000&q=70", // urban surveillance
+];
+
 function AuthPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("login");
+  const [slide, setSlide] = useState(0);
+
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: "/" }); });
   }, [navigate]);
 
+  useEffect(() => {
+    const t = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 6000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
     <div className="relative flex min-h-screen w-full overflow-hidden">
-      {/* animated bg */}
+      {/* Cinematic slideshow background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        {SLIDES.map((src, i) => (
+          <div
+            key={src}
+            className="absolute inset-0 bg-cover bg-center transition-opacity duration-[1800ms] ease-in-out"
+            style={{
+              backgroundImage: `url(${src})`,
+              opacity: i === slide ? 1 : 0,
+              transform: i === slide ? "scale(1.05)" : "scale(1)",
+              transition: "opacity 1800ms ease-in-out, transform 7000ms ease-out",
+            }}
+          />
+        ))}
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/75 to-background/95" />
+        {/* Glow blobs */}
         <div className="absolute -top-40 -left-40 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,oklch(0.72_0.18_55/0.35),transparent_70%)] blur-3xl animate-float-slow" />
         <div className="absolute -bottom-40 -right-20 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,oklch(0.55_0.22_260/0.35),transparent_70%)] blur-3xl animate-float-fast" />
-        <div
-          className="absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              "linear-gradient(oklch(1 0 0 / 0.6) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.6) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
+        {/* Grid */}
+        <div className="absolute inset-0 opacity-[0.05]" style={{
+          backgroundImage: "linear-gradient(oklch(1 0 0 / 0.6) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.6) 1px, transparent 1px)",
+          backgroundSize: "48px 48px",
+        }} />
+        {/* Floating particles */}
+        {Array.from({ length: 18 }).map((_, i) => (
+          <span key={i} className="absolute h-1 w-1 rounded-full bg-primary/60 animate-float-slow" style={{
+            top: `${(i * 53) % 100}%`, left: `${(i * 37) % 100}%`,
+            animationDelay: `${i * 0.4}s`, opacity: 0.4 + (i % 5) * 0.1,
+            boxShadow: "0 0 12px oklch(0.72 0.18 55 / 0.8)",
+          }} />
+        ))}
       </div>
+
 
       {/* Hero panel */}
       <div className="relative hidden flex-1 flex-col justify-between p-10 lg:flex">

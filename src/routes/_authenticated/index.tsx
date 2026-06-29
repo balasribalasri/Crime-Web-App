@@ -8,6 +8,7 @@ import { ShieldAlert, Bell, FileText, Users, TrendingUp, MapPin, Brain, Sparkles
 import { Badge } from "@/components/ui/badge";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { avatarUrl } from "@/lib/demo-data";
+import { EmergencyNumbers } from "@/components/EmergencyNumbers";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar,
@@ -217,6 +218,9 @@ function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Emergency numbers */}
+      <EmergencyNumbers />
 
       {/* Quick links */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
