@@ -147,7 +147,7 @@ function MapPage() {
       document.head.appendChild(script);
     }
     // Safety fallback: if Google never initialises within 8s, switch to Leaflet
-    fallbackTimer = window.setTimeout(() => { if (provider === "loading") startLeaflet(); }, 8000);
+    fallbackTimer = window.setTimeout(() => { if (!gMap.current && !lMap.current) startLeaflet(); }, 8000);
 
     return () => { cancelled = true; if (fallbackTimer) window.clearTimeout(fallbackTimer); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
